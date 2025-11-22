@@ -1,7 +1,8 @@
 from collections import defaultdict
 from collections.abc import Iterable
 from typing import TypeVar, cast
-
+from promise import Promise
+from promise.dataloader import DataLoader
 from ...account.models import Address, CustomerEvent, Group, User
 from ...channel.models import Channel
 from ...permission.models import Permission
@@ -183,3 +184,20 @@ class RestrictedChannelAccessByUserIdLoader(DataLoader[int, bool]):
             ]
 
         return [user_to_restricted_access[user_id] for user_id in keys]
+    
+class AddressByUserIdLoader(DataLoader):
+    def batch_load_fn(self, user_ids):
+        addresses = Address.objects.filter(
+            user_id__in=user_ids
+        ).order_by('user_id')
+        
+        address_map = {}
+        for address in addresses:
+            address_map.setdefault(address.user_id, []).append(address)
+        
+        return Promise.resolve([
+            address_map.get(user_id, []) for user_id in user_ids
+        ])
+    
+
+

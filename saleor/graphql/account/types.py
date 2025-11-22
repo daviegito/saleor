@@ -6,7 +6,6 @@ import graphene
 from django.contrib.auth import get_user_model
 from graphene import relay
 from promise import Promise
-
 from ...account import models
 from ...checkout.utils import get_user_checkout
 from ...core.exceptions import PermissionDenied
@@ -839,7 +838,6 @@ class UserCountableConnection(CountableConnection):
     class Meta:
         doc_category = DOC_CATEGORY_USERS
         node = User
-
 
 class ChoiceValue(graphene.ObjectType):
     raw = graphene.String(description="The raw name of the choice.")
